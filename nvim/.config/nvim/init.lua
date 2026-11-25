@@ -1,5 +1,3 @@
-#require("keymaps")
-
 vim.opt.guicursor = ""
 vim.opt.nu = true
 vim.opt.relativenumber = true
@@ -10,7 +8,9 @@ vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
 vim.opt.autoindent = true
 vim.opt.smartindent = true
-vim.opt.wrap = false
+vim.opt.wrap = true
+vim.opt.linebreak = true
+vim.opt.textwidth = 0 -- Only wrap visually; do not insert line breaks
 
 vim.opt.swapfile = false
 vim.opt.backup = false
