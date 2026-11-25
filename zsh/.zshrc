@@ -101,3 +101,12 @@ eval "$(zoxide init --cmd cd zsh)"
 export PATH=$PATH:$HOME/go/bin
 export PATH="$HOME/.local/bin:$PATH"
 # Setzt den Cursor beim Start auf Block (nicht blinkend: 2, blinkend: 1)
+export PATH="$(brew --prefix python@3.14)/libexec/bin:$PATH"
+alias python3="$(brew --prefix python@3.14)/bin/python3.14"
+
+# dcg: warn if hook was silently removed from Claude Code settings
+if command -v dcg &>/dev/null && command -v jq &>/dev/null; then
+  if [ -f "$HOME/.claude/settings.json" ] &&      ! jq -e '.hooks.PreToolUse[]? | select(.hooks[]?.command | test("dcg$"))'        "$HOME/.claude/settings.json" &>/dev/null; then
+    printf '\033[1;33m[dcg] Hook missing from ~/.claude/settings.json — run: dcg install\033[0m\n'
+  fi
+fi
