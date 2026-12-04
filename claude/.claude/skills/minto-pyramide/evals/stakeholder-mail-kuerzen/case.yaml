@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: stakeholder-mail-kuerzen
+expected_outcome: |
+  Eine Mail mit höchstens 150 Wörtern Mailtext, die mit der Budgetbitte (18.500 Euro, Veeam) beginnt, Frist Ende Januar nennt, Gründe knapp bringt, alle Zahlen exakt übernimmt, Sie-Form und Ton des Originals behält, keine Gedankenstriche oder KI-Floskeln.

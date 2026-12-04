@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: keine-pyramide-bei-team-folien
+expected_outcome: |
+  Eine normale Foliengliederung zur Wissensvermittlung, ohne SCQA, Kernaussage-Pyramide oder Empfehlungsstruktur, weil keine Entscheidung und kein Management-Leser vorliegt.

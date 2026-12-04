@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: braindump-zu-entscheidungsvorlage
+expected_outcome: |
+  Eine Pyramide mit Empfehlung Option a (Go-live 15.01. ohne Rechnungsansicht) als Kernaussage vorne, SCQA-Einstieg, 2-4 MECE-Argumente als Action Titles, Optionen b und c kurz begründet verworfen, nur Fakten aus dem Braindump, Lücken markiert statt erfunden, keine Gedankenstriche und KI-Floskeln.
