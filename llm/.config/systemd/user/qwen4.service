@@ -1,0 +1,10 @@
+[Unit]
+Description=Qwen4-35B-A3B llama-server (Vulkan, Port 8080)
+
+[Service]
+ExecStart=%h/.local/bin/qwen4-server think
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
