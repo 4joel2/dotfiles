@@ -45,7 +45,7 @@ EXTRA=()
 [[ "$MOECACHE" != "0" ]] && EXTRA+=(--moe-cache-mib "$MOECACHE")
 
 exec "$LLAMA" \
-  -m "$MODEL" \
+  -m "$MODEL" --alias qwen4 \
   -ngl 99 \
   -ot per_layer_token_embd=CPU \
   --lazy-mode on \
