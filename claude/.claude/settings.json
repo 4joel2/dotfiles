@@ -21,11 +21,11 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell|Monitor",
         "hooks": [
           {
             "type": "command",
-            "command": "dcg"
+            "command": "/home/joel/.local/bin/dcg"
           }
         ]
       }
