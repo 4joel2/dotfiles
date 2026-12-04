@@ -25,6 +25,9 @@ input {
 
     }
     mouse {
+        // keine Zeigerbeschleunigung: 1:1, Tempo nur über DPI der Maus
+        accel-profile "flat"
+        accel-speed 0.0
     }
     trackpoint {
     }
@@ -131,6 +134,8 @@ overview {
 // See the binds section below for more spawn examples.
 // noctalia übernimmt Bar, Wallpaper, Clipboard, Notifications und Polkit-Agent
 spawn-at-startup "noctalia"
+// Bluetooth-Agent: bestätigt Kopplungen automatisch, ohne PIN (bluez-tools)
+spawn-at-startup "bt-agent" "-c" "NoInputNoOutput"
 environment {
   XDG_CURRENT_DESKTOP "niri"
   QT_QPA_PLATFORM "wayland"
