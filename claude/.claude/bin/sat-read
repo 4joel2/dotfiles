@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Read-only access to satellite (Proxmox) for Claude Code.
+# Only whitelisted subcommands; all arguments validated locally,
+# so a permission rule on this script cannot be abused for writes.
+set -euo pipefail
+
+id_re='^[0-9]{3,4}$'
+path_re='^/[A-Za-z0-9._/@+:-]+$'
+name_re='^[A-Za-z0-9._@:-]+$'
+
+die() { echo "sat-read: $*" >&2; exit 2; }
+need() { [[ ${2:-} =~ $1 ]] || die "invalid argument: '${2:-}'"; }
+no_dotdot() { [[ $1 != *..* ]] || die "'..' not allowed"; }
+
+usage() {
+  cat >&2 <<'EOF'
+usage: sat-read <cmd> [args]
+  host:      list | status ID | config ID | storage | df | ps | mounts | failed | qm-list | qm-config ID
+             journal [UNIT] | cat PATH | ls PATH | tasks
+  container: ct-failed ID | ct-status ID UNIT | ct-journal ID [UNIT]
+             ct-cat ID PATH | ct-ls ID PATH | ct-df ID | ct-ps ID | ct-ports ID
+             ct-docker ID   (docker ps -a, if present)
+EOF
+  exit 2
+}
+
+[[ $# -ge 1 ]] || usage
+cmd=$1; shift
+r=()   # remote argv, run via sudo -n on satellite
+
+case $cmd in
+  list)       r=(pct list) ;;
+  status)     need "$id_re" "${1:-}"; r=(pct status "$1" --verbose) ;;
+  config)     need "$id_re" "${1:-}"; r=(pct config "$1") ;;
+  storage)    r=(pvesm status) ;;
+  df)         r=(df -h) ;;
+  qm-list)    r=(qm list) ;;
+  qm-config)  need "$id_re" "${1:-}"; r=(qm config "$1") ;;
+  ps)         r=(ps -eo pid,lstart,stat,etime,cmd --sort=start_time) ;;
+  mounts)     r=(findmnt -t nfs,nfs4) ;;
+  failed)    r=(systemctl --failed --no-pager) ;;
+  tasks)      r=(pvesh get /nodes/satellite/tasks --limit 30 --output-format text) ;;
+  journal)    if [[ -n ${1:-} ]]; then need "$name_re" "$1"; r=(journalctl -u "$1" -n 200 --no-pager)
+              else r=(journalctl -p warning -b -n 200 --no-pager); fi ;;
+  cat)        need "$path_re" "${1:-}"; no_dotdot "$1"; r=(cat -- "$1") ;;
+  ls)         need "$path_re" "${1:-}"; no_dotdot "$1"; r=(ls -la -- "$1") ;;
+  ct-*)
+    need "$id_re" "${1:-}"; id=$1; shift
+    case ${cmd#ct-} in
+      failed)  r=(systemctl --failed --no-pager) ;;
+      status)  need "$name_re" "${1:-}"; r=(systemctl status "$1" --no-pager -n 50) ;;
+      journal) if [[ -n ${1:-} ]]; then need "$name_re" "$1"; r=(journalctl -u "$1" -n 200 --no-pager)
+               else r=(journalctl -p warning -b -n 200 --no-pager); fi ;;
+      cat)     need "$path_re" "${1:-}"; no_dotdot "$1"; r=(cat -- "$1") ;;
+      ls)      need "$path_re" "${1:-}"; no_dotdot "$1"; r=(ls -la -- "$1") ;;
+      df)      r=(df -h) ;;
+      ps)      r=(ps aux --sort=-%mem) ;;
+      ports)   r=(ss -tlnp) ;;
+      docker)  r=(docker ps -a) ;;
+      *) usage ;;
+    esac
+    r=(pct exec "$id" -- "${r[@]}") ;;
+  *) usage ;;
+esac
+
+# ponytail: argv quoted with %q, remote shell sees literal args only
+printf -v remote '%q ' sudo -n "${r[@]}"
+exec ssh -o BatchMode=yes -o ConnectTimeout=8 satellite-claude "$remote"
