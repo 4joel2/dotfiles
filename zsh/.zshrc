@@ -101,8 +101,10 @@ eval "$(zoxide init --cmd cd zsh)"
 export PATH=$PATH:$HOME/go/bin
 export PATH="$HOME/.local/bin:$PATH"
 # Setzt den Cursor beim Start auf Block (nicht blinkend: 2, blinkend: 1)
-export PATH="$(brew --prefix python@3.14)/libexec/bin:$PATH"
-alias python3="$(brew --prefix python@3.14)/bin/python3.14"
+if command -v brew &>/dev/null; then
+  export PATH="$(brew --prefix python@3.14)/libexec/bin:$PATH"
+  alias python3="$(brew --prefix python@3.14)/bin/python3.14"
+fi
 
 # dcg: warn if hook was silently removed from Claude Code settings
 if command -v dcg &>/dev/null && command -v jq &>/dev/null; then
